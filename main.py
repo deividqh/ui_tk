@@ -1,11 +1,11 @@
 # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-import tkinter as tk
-from tkinter import ttk  # Importa los componentes modernos
-import os               # SISTEMA OPERATIVO(PARA LIMPIAR LA TERMINAL)
+import tkinter as tk        # Importa la biblioteca de Tkinter para crear interfaces gráficas de usuario (GUI) en Python. OBLIGATORIO
+from tkinter import ttk  # Importa los componentes modernos              - OBLIGATORIO
+import os               # SISTEMA OPERATIVO(PARA LIMPIAR LA TERMINAL)  - OPT
 # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-from ui_tk.pestanas_dicc import Pestanas_by_Step 
-from ui_tk.row_draw import Nivel_2
-import logica_ui_tk as cmd
+from ui_tk.pestanas_dicc import Pestanas_by_Step    # Genera un sistema de pestañas secuenciales y con botones de navegación. OBLIGATORIO
+from ui_tk.row_draw import Nivel_2  # Genera el dibujo de los widgets en filas y columnas de manera automática. OBLIGATORIO
+import logica_ui_tk as cmd          # Importa la lógica de la UI- Generado por el usuario - OPT
 
 def main():
     

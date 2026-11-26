@@ -1,106 +1,147 @@
 # ui_tk
 
-`ui_tk` reúne componentes reutilizables de Python para construir interfaces de escritorio con Tkinter. La aplicación de ejemplo, **Sistema de Pestañas Secuenciales**, muestra cómo organizar controles en pestañas, colocar widgets mediante una matriz y visualizar datos en tablas. Se ejecuta localmente y puede abrir archivos CSV desde un selector de archivos.
+**Crea interfaces de escritorio con Tkinter a partir de un diccionario de pestañas y una matriz de widgets.**
+
+Con `ui_tk`, defines los títulos de las pestañas en un diccionario y dibujas el contenido de cada una con listas de Python. Cada lista representa una fila, y cada elemento indica qué widget va en esa posición, dónde queda un hueco o cuánto espacio ocupa un control. También puedes usar la misma matriz directamente en una ventana sin pestañas.
+
+`main.py` es una demostración de estas herramientas. Sus pestañas, controles y datos son ejemplos que puedes sustituir por los de tu aplicación.
 
 ## Clonar y ejecutar en Windows
 
-Necesitas Git y Python 3.13 con Tkinter. La copia local se comprobó con Python 3.13.1 y Tk 8.6. Ejecuta estos comandos en PowerShell desde la carpeta donde quieras crear el directorio `ui_tk`.
+Necesitas Git y Python 3.13 con Tkinter. La copia local se comprobó con Python 3.13.1 y Tk 8.6. Ejecuta los siguientes comandos en PowerShell desde la carpeta donde quieras clonar el repositorio.
 
 ```powershell
 git clone https://github.com/deividqh/ui_tk.git
 cd ui_tk
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install matplotlib
 .\.venv\Scripts\python.exe main.py
 ```
 
-Los comandos llaman directamente al Python del entorno virtual. `requirements.txt` fija las versiones de NumPy y pandas. Para comprobar que Tkinter funciona, ejecuta `.\.venv\Scripts\python.exe -m tkinter`. Debería abrirse una ventana de prueba.
+Se abrirá la ventana de demostración **Sistema de Pestañas Secuenciales**. Los comandos usan el Python del entorno virtual directamente. `requirements.txt` instala NumPy y pandas, y el comando siguiente instala Matplotlib, que `row_draw.py` importa al arrancar.
 
-### Ejecutar la copia local con gráficos
+Para probar el **Mapa de Calor** de la demo, instala también Seaborn con `.\.venv\Scripts\python.exe -m pip install seaborn`. Para comprobar Tkinter, ejecuta `.\.venv\Scripts\python.exe -m tkinter`.
 
-La copia local revisada incorpora una pestaña de gráficos que todavía no figura en la revisión publicada `fddc7f3`. Si tu `main.py` incluye **Graficas con Matplotlib**, instala también estas dependencias después de `requirements.txt`.
+## Crea tu propia interfaz
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install matplotlib seaborn
-.\.venv\Scripts\python.exe main.py
-```
+### 1. Define las pestañas con un diccionario
 
-Esa copia importa Matplotlib al arrancar. La opción de mapa de calor importa Seaborn al seleccionarla. La pestaña incluye ejemplos de dispersión, tarta y mapa de calor con datos de demostración.
+Cada clave identifica una pestaña desde el código y su valor es el título que verá el usuario. Las pestañas aparecen en el orden del diccionario. `TABS.get_p("dat")` devuelve el frame asociado a la clave `dat`.
 
-## Qué puedes probar
+### 2. Coloca los widgets con una matriz
 
-| Pestaña | Qué muestra |
+Crea un `Nivel_2` para la pestaña y usa `F1.frame` como padre de tus widgets. `shape="7x6"` inicializa una cuadrícula de siete filas y seis columnas. Al llamar a `F1.draw(matrix)`, las posiciones de la matriz se convierten en filas y columnas de Tkinter.
+
+| Elemento | Efecto en `draw()` |
 | --- | --- |
-| **Entry & my_listbox** | Campos de nombre y apellidos, una lista y botones de ejemplo. Puedes probar la alerta y el borrado de los campos. |
-| **my_Slide** | Controles deslizantes con distintos rangos y posiciones de etiqueta. |
-| **my_FileDialog** | Selectores de archivos con filtros y posiciones de botón configurables. |
-| **Varios Widgets** y **my_Radio** | Listas desplegables, una casilla y botones de opción verticales u horizontales en la revisión publicada. |
-| **my_tree** | Tabla con datos de ejemplo, cabeceras definidas en código y un formulario que muestra los valores de la fila seleccionada. |
-| **my_tree - Custom** | Tabla que carga un CSV mediante un selector independiente y una función de `logica_ui_tk.py`. |
-| **my_treecsv** | Tabla con selector de CSV integrado, campo de delimitador y formulario configurable. |
+| Un widget, como `txt_nom` | Coloca el widget en esa celda. |
+| `"+"` o `"x"` | Extiende una columna el widget situado a la izquierda. Repite el símbolo para abarcar más columnas. |
+| `"_"`, `"-"` o `None` | Reserva una celda vacía. |
+| Una fila como `[20]` | Configura un alto mínimo de 20 píxeles para esa fila. |
 
-Los botones de alta, borrado y actualización de las tablas son ejemplos de conexión de funciones a botones. En la demo imprimen un mensaje en la terminal. Los cambios en los campos del formulario no se guardan en el CSV.
+### 3. Agrupa widgets y asigna acciones
 
-## Abrir un CSV con My_TreeCSV
+`F1.family.formar("textos", [...])` registra un grupo de widgets con nombre. Puedes recuperar el grupo con `familiares("textos")` o usar métodos como `clean_family()` para limpiar los campos y `active_family()` para activar o desactivar los controles compatibles.
 
-1. Abre la pestaña **my_treecsv**.
-2. Deja **Delimiter** vacío para que el visor intente detectar el separador o escribe el separador del archivo, como `,` o `;`.
-3. Pulsa **Buscar CSV** y selecciona el archivo. La carga se ejecuta al confirmar la selección.
-4. Selecciona una fila en la tabla para ver sus valores en los campos configurados. Las barras de desplazamiento permiten recorrer las filas y columnas de la tabla.
-
-El lector intenta reconocer la codificación y detectar si la primera fila contiene cabeceras. Si detecta que el archivo no tiene cabeceras, genera nombres como `col0`, `col1` y `col2`. Cuando el campo del delimitador está vacío, usa el separador detectado o una coma si falla la detección. El separador queda en el campo después de la carga, así que puedes borrarlo antes de abrir otro archivo para volver a detectarlo.
-
-Para probar la carga, crea un archivo `contactos.csv` en UTF-8 con estas seis columnas. La pestaña de ejemplo configura campos para algunas de ellas por índice.
-
-```csv
-ID,Nombre,Apellido1,Apellido2,Telefono,Ciudad
-1,Ana,Garcia,Lopez,5551234,Madrid
-2,Juan,Perez,Gomez,5555678,Vigo
-3,Lucia,Martin,Ruiz,5559012,Murcia
-```
-
-## Reutilizar los componentes
-
-`Pestanas_by_Step` recibe un diccionario de identificadores y títulos. `get_p()` devuelve el contenedor de una pestaña. Puedes permitir el acceso libre con `mode_step=False` o usar el modo secuencial para avanzar por pasos.
-
-`Nivel_2` organiza los widgets de cada contenedor. Crea los widgets de Tkinter con `panel.frame` como padre o usa los métodos `panel.my_*()`. Cada lista de `draw()` representa una fila. `+` amplía la celda anterior y `_` deja una celda vacía.
+Este ejemplo reúne los tres pasos. Crea dos pestañas y dibuja un formulario en **Datos**. La segunda queda disponible para añadir más controles.
 
 ```python
 import tkinter as tk
 
+from ui_tk.pestanas_dicc import Pestanas_by_Step
 from ui_tk.row_draw import Nivel_2
 
 ventana = tk.Tk()
-ventana.title("Visor CSV")
+ventana.title("Mi aplicación")
 
-panel = Nivel_2(ventana, shape="1x2")
-visor = panel.my_tree_csv(
-    titulo="Datos del archivo",
-    textos=[[0, "+"], [">>>"]],
-    textos_height=150,
-)
-panel.draw([[visor, "+"]])
+# ■ PESTAÑAS
+configuracion_pestanas = {
+    "dat": "Datos",
+    "res": "Resumen",
+}
+TABS = Pestanas_by_Step(ventana, configuracion_pestanas, mode_step=False)
+TABS.pack(fill="both", expand=True, padx=10, pady=10)
+
+# ■ FRAME Y WIDGETS
+F1 = Nivel_2(TABS.get_p("dat"), shape="7x6", padx=15, pady=7)
+lbl_nom = tk.Label(F1.frame, text="Nombre", anchor="w")
+txt_nom = tk.Entry(F1.frame)
+lbl_ape1 = tk.Label(F1.frame, text="Primer apellido", anchor="w")
+txt_ape1 = tk.Entry(F1.frame)
+lbl_ape2 = tk.Label(F1.frame, text="Segundo apellido", anchor="w")
+txt_ape2 = tk.Entry(F1.frame)
+listbox = tk.Listbox(F1.frame)
+btn_add = tk.Button(F1.frame, text="Añadir")
+btn_upt = tk.Button(F1.frame, text="Actualizar")
+btn_del = tk.Button(F1.frame, text="Borrar campos")
+
+# ■ MATRIZ Y DIBUJO
+matrix = [
+    [20],
+    [lbl_nom, txt_nom, "+", "+", "+", "_"],
+    [10],
+    [lbl_ape1, txt_ape1, "_", lbl_ape2, txt_ape2],
+    ["-", listbox, "+", "+", "+", "-"],
+    [40],
+    [btn_add, btn_upt, "+", "_", btn_del],
+]
+F1.draw(matrix)
+
+# ■ FAMILIAS Y COMANDOS
+F1.family.formar("textos", [txt_nom, txt_ape1, txt_ape2])
+F1.family.formar("crud", [btn_add, btn_upt, btn_del])
+btn_del.configure(command=lambda: F1.family.clean_family("textos"))
 
 ventana.mainloop()
 ```
 
-En `My_TreeCSV`, `textos=None` desactiva el formulario y `textos=[]` lo genera con un campo por columna. También puedes pasar una matriz con nombres de cabecera o índices desde cero. `>>>` agrega en vertical las columnas posteriores al mayor índice indicado. `textos_height` configura la altura solicitada, en píxeles, del área de formulario con desplazamiento vertical. `acciones` acepta pares de texto y función para conectar tus propios botones.
+**Sin pestañas.** Omite `Pestanas_by_Step` y crea el panel con `Nivel_2(ventana, shape="7x6", padx=15, pady=7)`. Los widgets, la matriz y las familias funcionan igual.
+
+**Navegación por pasos.** Usa `mode_step=True` para empezar con la primera pestaña disponible y avanzar de forma secuencial. En ese modo, `b_botones_cursor=True` muestra los controles de avance y bloqueo.
+
+### Separa la lógica de la interfaz
+
+Puedes llevar los comandos a un módulo propio. `logica_ui_tk.py` contiene ejemplos de esas funciones. Para probarlos, añade el siguiente bloque antes de `ventana.mainloop()`. `Borrar campos` pasa los campos de la familia `textos` a la función de limpieza y `Añadir` abre una alerta de demostración.
+
+```python
+import logica_ui_tk as cmd
+
+btn_del.configure(
+    command=lambda: cmd.limpiar_textos(F1.family.familiares("textos"))
+)
+btn_add.configure(
+    command=lambda: cmd.mostrar_alerta("Texto de Alerta de Prueba")
+)
+```
+
+## Componentes de ejemplo
+
+`Nivel_2` admite controles normales de Tkinter y ofrece métodos para crear controles compuestos. En `main.py` puedes ver ejemplos de selectores de archivo, listas, deslizadores, botones de opción, gráficos y tablas.
+
+**My_TreeCSV** reúne una tabla y un selector de CSV. Para probarlo, abre la pestaña **my_treecsv**, pulsa **Buscar CSV** y selecciona un archivo. Puedes escribir el separador en **Delimiter** o dejar el campo vacío para que el lector intente detectarlo. Borra el valor del campo antes de abrir otro CSV si quieres volver a detectar su separador.
+
+Al crear el control con `F1.my_tree_csv()`, puedes usar `textos=None` para ocultar los campos de detalle, `textos=[]` para generar un campo por columna o una matriz para elegir y ordenar los campos. `textos_height` define la altura solicitada del área de detalle con desplazamiento vertical. Las acciones de las tablas en `main.py` son demostraciones de callbacks. La aplicación de ejemplo lee los CSV y deja intactos los archivos de origen.
 
 ## Estructura del proyecto
 
+### Núcleo obligatorio
+
+Conserva estos archivos al reutilizar el paquete completo. Cada interfaz puede elegir qué clases usa.
+
 | Archivo | Responsabilidad |
 | --- | --- |
-| `main.py` | Crea la ventana y configura las pestañas de la demostración. |
-| `logica_ui_tk.py` | Contiene las funciones que conectan los controles con acciones de ejemplo y la carga externa de CSV. |
-| `ui_tk/row_draw.py` | Implementa `Nivel_2` y los widgets reutilizables, entre ellos `My_Tree` y `My_TreeCSV`. |
-| `ui_tk/pestanas_dicc.py` | Implementa las pestañas y su navegación. |
-| `ui_tk/Familia.py` | Contiene una implementación independiente para agrupar widgets y operarlos en conjunto. |
-| `ui_tk/formularioNinja.py` | Contiene `Formulario_Ninja`, un componente auxiliar para una ventana desplazable y expandible. |
-| `requirements.txt` | Declara las versiones de NumPy y pandas. |
+| `ui_tk/row_draw.py` | Define `Nivel_2`, el dibujo por matriz, los widgets compuestos y la implementación de familias que usa `Nivel_2.family`. |
+| `ui_tk/pestanas_dicc.py` | Define `Pestanas_by_Step`, con navegación libre o secuencial. |
+| `ui_tk/Familia.py` | Proporciona la clase de agrupación de widgets para uso independiente. |
+| `ui_tk/formularioNinja.py` | Define `Formulario_Ninja`, un formulario con funciones de desplazamiento y expansión. |
+| `ui_tk/__init__.py` | Identifica el directorio `ui_tk` como paquete de Python. |
 
-## Problemas frecuentes
+### Ejemplos y lógica opcional
 
-- **`ModuleNotFoundError` para NumPy o pandas.** Instala `requirements.txt` con el mismo Python del entorno virtual que usas para ejecutar `main.py`.
-- **Falla la prueba de Tkinter.** Comprueba que la instalación de Python incluya Tcl/Tk y que estés ejecutando el comando en una sesión de escritorio.
-- **El CSV aparece en una sola columna.** Revisa el campo **Delimiter** e indica el separador real del archivo antes de seleccionarlo de nuevo.
-- **Los encabezados aparecen como datos o falta la primera fila.** La detección de cabecera usa una muestra y puede fallar con archivos muy cortos o ambiguos. Prueba con una primera fila de nombres de columna claramente diferenciada.
+| Archivo | Responsabilidad |
+| --- | --- |
+| `main.py` | Punto de entrada de la demostración. Para tu aplicación puedes crear tu propio punto de entrada. |
+| `logica_ui_tk.py` | Funciones de ejemplo conectadas a los controles de la demo. `main.py` lo importa para ejecutar la demostración. Tu aplicación puede definir sus propios comandos. |
+
+`requirements.txt` se usa durante la instalación para fijar las versiones de NumPy y pandas. Matplotlib se instala en un paso aparte.
