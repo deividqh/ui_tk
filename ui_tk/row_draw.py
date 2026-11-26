@@ -6,6 +6,11 @@ import os
 import pandas as pd
 import numpy as np
 
+import matplotlib
+matplotlib.use("TkAgg")  # Le dice a Matplotlib que renderice usando Tkinter
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+
 
 # █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ 
 class My_FileDialog(ttk.Frame):
@@ -96,6 +101,69 @@ class My_FileDialog(ttk.Frame):
 
     def set_ruta(self, nueva_ruta):
         self.var_ruta.set(nueva_ruta)    
+
+# █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █
+class My_Combo(ttk.Frame):
+    """
+    Widget compuesto (KISS). Hereda de ttk.Frame.
+    Si se pasa 'titulo', genera un ttk.LabelFrame interno.
+    Gestiona internamente un ttk.Combobox.
+    """
+    def __init__(self, parent, valores=None, titulo="", valor_inicial=None, state="readonly", **kwargs):
+        super().__init__(parent, **kwargs)
+
+        self.valores = valores if valores is not None else []
+
+        # ==========================================
+        # 1. CONTENEDOR INTELIGENTE
+        # ==========================================
+        if titulo and titulo.strip() != '':
+            self.box = ttk.LabelFrame(self, text=titulo)
+            self.box.pack(fill="both", expand=True, padx=2, pady=2)
+        else:
+            self.box = self
+
+        # ==========================================
+        # 2. CONFIGURACIÓN DEL COMBOBOX
+        # ==========================================
+        self.combo = ttk.Combobox(self.box, values=self.valores, state=state)
+        # Empaquetado que permite que se expanda horizontalmente
+        self.combo.pack(side="top", fill="x", expand=True, padx=5, pady=5)
+
+        # ==========================================
+        # 3. SELECCIÓN INICIAL
+        # ==========================================
+        if valor_inicial is not None and valor_inicial in self.valores:
+            self.combo.set(valor_inicial)
+        elif self.valores:
+            self.combo.current(0)
+
+    # ■■■■ MÉTODOS PÚBLICOS FUNCIONALES ■■■■
+
+    def get_valor(self):
+        """ Devuelve el valor seleccionado actualmente en el Combobox. """
+        return self.combo.get()
+
+    def set_valor(self, valor):
+        """ Cambia la selección programáticamente. """
+        self.combo.set(valor)
+
+    def set_valores(self, nuevos_valores: list):
+        """ Actualiza la lista de opciones del Combobox en caliente. """
+        self.valores = nuevos_valores
+        self.combo.config(values=self.valores)
+        if self.valores:
+            self.combo.current(0)
+        else:
+            self.combo.set('')
+
+    def set_command(self, callback):
+        """ 
+        Asigna una función que se disparará al seleccionar una opción. 
+        Ejemplo: mi_combo.set_command(lambda: print(mi_combo.get_valor()))
+        """
+        # El evento nativo para el Combobox cuando cambia la selección
+        self.combo.bind("<<ComboboxSelected>>", lambda event: callback())
 
 # █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █
 class My_Slide(ttk.Frame):
@@ -1075,6 +1143,65 @@ class My_Radio(ttk.Frame):
         for rb in self.radios:
             rb.config(command=callback)
     
+# █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █
+class My_Plot(ttk.Frame):
+    """
+    Widget compuesto (KISS). Hereda de ttk.Frame.
+    Actúa como un contenedor universal para cualquier gráfico de Matplotlib o Seaborn.
+    Gestiona el lienzo (Canvas) y la barra de herramientas, exponiendo 'fig' y 'ax'.
+    """
+    def __init__(self, parent, titulo="", b_toolbar=True, figsize=(5, 4), dpi=100, **kwargs):
+        super().__init__(parent, **kwargs)
+
+        self.b_toolbar = b_toolbar
+
+        # ==========================================
+        # 1. CONTENEDOR INTELIGENTE
+        # ==========================================
+        if titulo and titulo.strip() != '':
+            self.box = ttk.LabelFrame(self, text=titulo)
+            self.box.pack(fill="both", expand=True, padx=2, pady=2)
+        else:
+            self.box = self
+
+        # ==========================================
+        # 2. INICIALIZACIÓN BASE DE MATPLOTLIB
+        # ==========================================
+        self.fig = Figure(figsize=figsize, dpi=dpi)
+        # Eje por defecto (1 fila, 1 columna, gráfico 1).
+        # Lo guardamos en self.ax para acceder fácilmente desde el main.
+        self.ax = self.fig.add_subplot(111) 
+
+        # Lienzo integrador de Tkinter
+        self.canvas = FigureCanvasTkAgg(self.fig, master=self.box)
+        self.widget_canvas = self.canvas.get_tk_widget()
+        
+        # ==========================================
+        # 3. BARRA DE HERRAMIENTAS (Opcional)
+        # ==========================================
+        if self.b_toolbar:
+            self.frm_toolbar = ttk.Frame(self.box)
+            self.frm_toolbar.pack(side="bottom", fill="x")
+            self.toolbar = NavigationToolbar2Tk(self.canvas, self.frm_toolbar)
+            self.toolbar.update()
+
+        # Empaquetamos el canvas principal
+        self.widget_canvas.pack(side="top", fill="both", expand=True)
+
+    # ■■■■ MÉTODOS PÚBLICOS DE GESTIÓN ■■■■
+
+    def limpiar(self):
+        """ 
+        Limpia los ejes actuales para preparar un nuevo gráfico sin superposiciones. 
+        """
+        self.ax.clear()
+
+    def actualizar(self):
+        """ 
+        Fuerza a Tkinter a redibujar el lienzo. 
+        Debe llamarse SIEMPRE después de añadir datos a self.ax o self.fig.
+        """
+        self.canvas.draw()
 
 # █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █ ■ █
 class Familia:
@@ -1453,6 +1580,22 @@ class Nivel_2:
             command = command
         )
         return file_dialog
+
+    def my_combo(self, valores=None, titulo="", valor_inicial=None, state="readonly"):
+        """
+        Crea un componente My_Combo.
+        - valores: lista de strings u opciones.
+        - titulo: (Opcional) Texto para el marco externo.
+        - state: "readonly" (por defecto, no editable) o "normal" (permite escribir).
+        """
+        combo = My_Combo(
+            parent=self.frame,
+            valores=valores,
+            titulo=titulo,
+            valor_inicial=valor_inicial,
+            state=state
+        )
+        return combo
     
     def my_slide(self, titulo= "—■—",desde= 0,hasta= 20,valor_inicial= 5,tipo_slide= "scale",
                         tipo_dato= tk.IntVar,
@@ -1567,6 +1710,20 @@ class Nivel_2:
         )
         return nuevo_tree_csv
 
+    def my_plot(self, titulo="", b_toolbar=True, figsize=(5, 3), dpi=100):
+        """
+        Crea un componente My_Plot (Matplotlib).
+        - b_toolbar: Si es True, muestra las herramientas de zoom/guardar de Matplotlib.
+        - figsize: Tupla (ancho, alto) en pulgadas.
+        """
+        grafico = My_Plot(
+            parent=self.frame,
+            titulo=titulo,
+            b_toolbar=b_toolbar,
+            figsize=figsize,
+            dpi=dpi
+        )
+        return grafico
 
 # ██████████████████████████████████████████
 # ██       EJEMPLO DE USO DE NIVEL_2      ██

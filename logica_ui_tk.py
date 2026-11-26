@@ -85,3 +85,49 @@ def _congela_tam(ventana):
     toplevel = ventana.winfo_toplevel()
     toplevel.update_idletasks()         #  fuerza a Tkinter a actualizar los elementos visuales pendientes de la pantalla sin procesar otros eventos del usuario  
     toplevel.geometry(toplevel.winfo_geometry())
+
+
+# 3. Lógica para dibujar dinámicamente "en caliente"
+def cambiar_grafico(combo_tipo, grafico_principal):
+    import numpy as np
+    tipo = combo_tipo.get_valor()
+    
+    # PASO 1: Limpiamos el lienzo anterior
+    grafico_principal.limpiar()
+    
+    # PASO 2: Escribimos código puro de Matplotlib sobre grafico_principal.ax
+    if tipo == "Scatter (Dispersión)":
+        x = np.random.rand(50)
+        y = np.random.rand(50)
+        colores = np.random.rand(50)
+        areas = (30 * np.random.rand(50))**2  
+        
+        # Usamos ax.scatter nativo
+        grafico_principal.ax.scatter(x, y, s=areas, c=colores, alpha=0.5, cmap='viridis')
+        grafico_principal.ax.set_title("Gráfico de Burbujas")
+        grafico_principal.ax.grid(True, linestyle=":", alpha=0.6)
+
+    elif tipo == "Pie (Tarta)":
+        etiquetas = ['Python', 'C++', 'Ruby', 'Java']
+        tamanos = [215, 130, 245, 210]
+        colores = ['gold', 'yellowgreen', 'lightcoral', 'lightskyblue']
+        explode = (0.1, 0, 0, 0)  # Resaltar Python
+        
+        # Usamos ax.pie nativo
+        grafico_principal.ax.pie(tamanos, explode=explode, labels=etiquetas, colors=colores,
+                                    autopct='%1.1f%%', shadow=True, startangle=140)
+        grafico_principal.ax.set_title("Uso de Lenguajes")
+
+    elif tipo == "Heatmap (Mapa de Calor)":
+        # Si quieres usar Seaborn, ¡también puedes! Seaborn dibuja sobre el 'ax' que le pases
+        import seaborn as sns
+        datos_matriz = np.random.rand(10, 12)
+        
+        # Le pasamos nuestro ax a Seaborn
+        sns.heatmap(datos_matriz, ax=grafico_principal.ax, cmap="YlGnBu", cbar=True)
+        grafico_principal.ax.set_title("Mapa de Calor con Seaborn")
+
+    # PASO 3: Redibujamos para aplicar los cambios a Tkinter
+    grafico_principal.actualizar()
+
+    

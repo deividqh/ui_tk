@@ -26,7 +26,7 @@ def main():
         "split": "my_Slide",
         "alg": "my_FileDialog",
         "met": "Varios Widgets",
-        "graf": "my_Radio",
+        "graf": "Graficas con Matplotlib",
         'tab6': 'my_tree',
         'tab7': 'my_tree - Custom',
         'tab8': 'my_treecsv',
@@ -56,12 +56,12 @@ def main():
 
     # ■  MATRIZ
     matrix = [
-        [VEINTE] ,                                             
+        [20] ,                                             
         [lbl_nom,  txt_nom, "+", "+", "+", "_"       ],
-        [DIEZ],                                             
+        [10],                                             
         [lbl_ape1, txt_ape1, "_", lbl_ape2, txt_ape2 ],   
         ['-' , listbox, '+', '+', '+', '-'],              
-        [CUARENTA],                                             
+        [40],                                             
         [btn_add,  btn_upt, "+", "_", btn_del ],   
     ]
     # ■  DIBUJO
@@ -91,9 +91,9 @@ def main():
     matrix = [
         [32] , 
         [slide_derecha, '+', '+', '+'] ,
-        [CUARENTA] ,
+        [40] ,
         [slide_arriba, '+', '+', '+'] ,
-        [CUARENTA] ,
+        [40] ,
         [slide_sin_marco, '+', '+', '+'] ,
         [ '+', '+', '+', '+', '+', '+'] ,
     ]
@@ -113,11 +113,11 @@ def main():
     fd_w = F3.my_fileDialog(texto_boton="Buscar CSV",rel_coords="w", filetypes=[("Archivos CSV", "*.csv")] )
     fd_e = F3.my_fileDialog(texto_boton="📂 Seleccionar Dataset",rel_coords="e",entry_width=35)
     matrix = [
-        [VEINTE] ,
+        [20] ,
         [fd_s, '+', '+'] ,                                             
-        [CUARENTA] ,
+        [40] ,
         [fd_e, '+', '+'] ,
-        [CUARENTA] ,
+        [40] ,
         [fd_w, '+', '+'] ,
     ]
     F3.draw(matrix = matrix)
@@ -131,23 +131,15 @@ def main():
     content_combo = ["SVM", "Naivy Bayes", "LDA", "PCA", "Random Forest"]
     combo = ttk.Combobox(F4.frame, values=content_combo, state="readonly")
     combo.current(0)
+    label_combo = tk.Label(F4.frame, text="■ Selecciona un Algoritmo", anchor='w')
+    # • Combo
+    opciones_ciudades = ["Madrid", "Barcelona", "Valencia", "Murcia"]
+    combo_ciudades = F4.my_combo(valores=opciones_ciudades, titulo="■ Selecciona Ciudad", valor_inicial="Murcia" )
+    combo_ciudades.set_command(lambda: print(f"Ciudad elegida: {combo_ciudades.get_valor()}"))# 1. Lo instancias usando el puente de Nivel_2
     # • checkbutton
     chk_st = tk.BooleanVar(value=False)
     texto = "Boton de Check:"
     checkbox = ttk.Checkbutton( F4.frame, text=texto, variable = chk_st, command=lambda: cmd.chk_estado( chk_st ) )
-    matrix = [
-        [CUARENTA] ,
-        [combo] ,
-        [CUARENTA] ,
-        [checkbox, '+', '+'],                                             
-        [] ,
-    ]
-    F4.draw(matrix = matrix)
-    # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-    # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-    # FRAME PARA LA PESTAÑA 'GRAFICOS'
-    # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-    F5 = Nivel_2(TABS.get_p('graf'), shape="8x6", padx=15, pady=7)    
     # • my_radio
     opciones_algoritmo = [
         {"texto": "Random Forest", "value": 1},
@@ -155,20 +147,45 @@ def main():
         {"texto": "Regresión Logística", "value": 3}
     ]
     titulo = "Selecciona un Algoritmo"
-    radio_con_titulo = F5.my_radio(titulo=titulo, dicc_radio=opciones_algoritmo, orientacion="vertical" )
+    radio_con_titulo = F4.my_radio(titulo=titulo, dicc_radio=opciones_algoritmo, orientacion="vertical" )
     # • my_radio
     opciones_booleanas = [{"texto": "Sí", "value": True}, {"texto": "No", "value": False}]
-    radio_sin_titulo = F5.my_radio(titulo="", dicc_radio=opciones_booleanas, orientacion="horizontal")
+    radio_sin_titulo = F4.my_radio(titulo="", dicc_radio=opciones_booleanas, orientacion="horizontal")
 
     matrix = [
-        [VEINTE] ,
-        [radio_con_titulo, '_', '_', '_', '_'] ,
-        [VEINTE] ,
-        [radio_sin_titulo] , 
-        [] ,
+        [label_combo, '+', combo_ciudades, '+', '+'] ,
+        [combo      , '+'] ,
+        [40] ,
+        [checkbox   , '+', '+'],                                             
+        [40] ,
+        [radio_con_titulo, '+', '+',radio_sin_titulo, '+'] ,
     ]
-    F5.draw(matrix = matrix)
+    F4.draw(matrix = matrix)
+    # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    # FRAME PARA LA PESTAÑA 'GRAFICOS'
+    # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    F5 = Nivel_2(TABS.get_p('graf'), shape="4x6", padx=15, pady=7)    
+
+    # • My_Combo
+    combo_tipo = F5.my_combo(
+        valores=["Scatter (Dispersión)", "Pie (Tarta)", "Heatmap (Mapa de Calor)"], titulo="■ Tipo de Gráfico"
+    )
+    # • My_Plot    
+    grafico_principal = F5.my_plot(titulo="■ Visualización Universal", b_toolbar=True)
+    # (Opt) El grafico + la funcion cambiar_grafico la tiene que implementar el usuario.
+    combo_tipo.set_command(lambda: cmd.cambiar_grafico(combo_tipo, grafico_principal))
+
+    matrix = [
+        [combo_tipo, '+', '+' ],
+        [grafico_principal, "+", "+", "+", "+", "+"] 
+    ]
     
+    # Dibujamos
+    F5.draw(matrix)
+    # Conectamos el botón (o el combo directamente)
+    # cmd.repintar_grafico(combo_datos, grafico_principal)
+
     # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
     # ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
     # FRAME PARA LA PESTAÑA ''
@@ -201,7 +218,7 @@ def main():
     acciones_crud = [
         ("Add", lambda: cmd.saludar("add") ), "+", '_', 
         ("Borrar", lambda: cmd.saludar("borrar") ), '_', 
-        ("Actulizar", lambda: cmd.saludar("update") ), "+"
+        ("Actulizar", lambda: cmd.saludar("update") ), "+",
     ]
     # • My_Tree sin textos y vacío para cargar.    
     # arbol_visor = F7.my_tree(titulo="■ Visor Dinámico de Datos")
@@ -233,9 +250,9 @@ def main():
     titulo = "■ Visor dinamico de csv con My_Tree y FileDialog integrado ■"
     poscion_textos = [[1, "+", "+", '+'],[2, "+", 3, "+"],[5, '+', '+'], ['>>>'] ]
     acciones_crud = [
-        ("Add", lambda: cmd.saludar("add") ), "+", '_', 
-        ("Borrar", lambda: cmd.saludar("borrar") ), '_', 
-        ("Actulizar", lambda: cmd.saludar("update") ), "+"
+        ("Add New", lambda: cmd.saludar("add") ), "+", '_', 
+        ("Delete", lambda: cmd.saludar("borrar") ), '_', 
+        ("Update", lambda: cmd.saludar("update") ), "+",
     ]
     tree_csv = F8.my_tree_csv(titulo = titulo, 
                                 textos=poscion_textos, 
